@@ -12,7 +12,7 @@ class LinkShortener:
         self._storage = {} #Код : ссылка
         self._reverse = {} #Ссылка : код
 
-    def _generate_code(self):
+    def generate_code(self):
         length = random.randint(self.mn, self.mx)
         alphabet = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
         return ''.join(random.choices(alphabet, k=length))
@@ -21,7 +21,7 @@ class LinkShortener:
         if long_url in self._reverse:
             return self._reverse[long_url]
         while True:
-            code = self._generate_code()
+            code = self.generate_code()
             if code not in self._storage:
                 break
 
