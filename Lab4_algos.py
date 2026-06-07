@@ -1,24 +1,23 @@
 import random
-import string
 
 class LinkShortener:
-    def __init__(self, min_length: int = 4, max_length: int = 10):
+    def __init__(self, mn, mx):
 
-        if min_length < 1:
-            raise ValueError("Минимальная длина должна быть не менее 1")
-        if max_length < min_length:
-            raise ValueError("Максимальная длина не может быть меньше минимальной")
-        self.min_length = min_length
-        self.max_length = max_length
-        self._storage = {}       
-        self._reverse = {}  
+        if mn < 1:
+            return "Минимальная длина должна быть не менее 1"
+        if mx < mn:
+            return "Максимальная длина не может быть меньше минимальной"
+        self.mn = mn
+        self.mx = mx
+        self._storage = {} #Код : ссылка
+        self._reverse = {} #Ссылка : код
 
-    def _generate_code(self) -> str:
-        length = random.randint(self.min_length, self.max_length)
-        alphabet = string.ascii_letters + string.digits
+    def _generate_code(self):
+        length = random.randint(self.mn, self.mx)
+        alphabet = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
         return ''.join(random.choices(alphabet, k=length))
 
-    def add_link(self, long_url: str) -> str:
+    def add_link(self, long_url):
         if long_url in self._reverse:
             return self._reverse[long_url]
         while True:
@@ -30,18 +29,27 @@ class LinkShortener:
         self._reverse[long_url] = code
         return code
 
-    def get_long_url(self, short_code: str) -> str | None:
+    def del_link(self,short_code):
+        if short_code not in self._storage:
+            return None
+        else:
+            url = self._storage[short_code]
+            self._storage.pop(short_code)
+            self._reverse.pop(url)
+            return short_code, url 
+
+    def get_long_url(self, short_code):
         return self._storage.get(short_code)
 
-    def exists(self, short_code: str) -> bool:
+    def exists(self, short_code):
         return short_code in self._storage
 
-    def list_all(self) -> dict:
-        return self._storage.copy()
-
+    def list_all(self):
+        for  code, url in self._storage.items():
+            print(f"{code} = {url}")
 
 if __name__ == '__main__':
-    shortener = LinkShortener(min_length=4, max_length=8)
+    shortener = LinkShortener(4, 8)
 
     url1 = "https://example.com/articles/python-basics"
     url2 = "https://example.com/articles/python-advanced"
@@ -58,8 +66,13 @@ if __name__ == '__main__':
     print(f"По коду '{code1}' получена ссылка: {original}")
 
     print("\nВсе сохранённые ссылки:")
-    for code, url in shortener.list_all().items():
-        print(f"  {code} -> {url}")
+    shortener.list_all()
 
     code1_again = shortener.add_link(url1)
     print(f"\nПовторное добавление '{url1}' вернуло тот же код: {code1_again}")
+
+    deleted = shortener.del_link(code1)
+    print(f"\nУдалено по короткому коду: {deleted[0]} = {deleted[1]}")
+
+    print("\nВсе сохранённые ссылки:")
+    shortener.list_all()
